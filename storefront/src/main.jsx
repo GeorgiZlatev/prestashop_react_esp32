@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ArrowRight, Check, ChevronDown, Heart, Menu, Minus, Moon, Plus, Search, ShoppingBag, Sparkles, Star, Sun, X, Zap } from 'lucide-react'
 import './styles.css'
@@ -22,6 +22,23 @@ function App() {
   const [cartOpen, setCartOpen] = useState(false)
   const [notice, setNotice] = useState('')
   const [dark, setDark] = useState(() => localStorage.getItem('byteboard-theme') === 'dark')
+
+  useEffect(() => {
+    let currentVersion
+    const checkForUpdate = async () => {
+      try {
+        const response = await fetch(`/version.txt?check=${Date.now()}`, { cache: 'no-store' })
+        const version = (await response.text()).trim()
+        if (!currentVersion) currentVersion = version
+        else if (version && version !== currentVersion) window.location.reload()
+      } catch {
+        // The storefront remains usable when the version check is temporarily unavailable.
+      }
+    }
+    checkForUpdate()
+    const interval = window.setInterval(checkForUpdate, 10000)
+    return () => window.clearInterval(interval)
+  }, [])
 
   const filtered = useMemo(() => {
     const items = products.filter(p => (category === 'All' || p.category === category) && p.name.toLowerCase().includes(query.toLowerCase()))
