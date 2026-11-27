@@ -13,6 +13,7 @@ const products = [
 ]
 
 function App() {
+  const [catalog, setCatalog] = useState(products)
   const [cart, setCart] = useState([])
   const [saved, setSaved] = useState([])
   const [query, setQuery] = useState('')
@@ -22,6 +23,17 @@ function App() {
   const [cartOpen, setCartOpen] = useState(false)
   const [notice, setNotice] = useState('')
   const [dark, setDark] = useState(() => localStorage.getItem('byteboard-theme') === 'dark')
+
+  useEffect(() => {
+    fetch('/api/products', { headers: { Accept: 'application/json' } })
+      .then(response => response.ok ? response.json() : null)
+      .then(payload => {
+        const remoteProducts = payload?.products || payload?.product
+        if (!Array.isArray(remoteProducts) || !remoteProducts.length) return
+        setCatalog(remoteProducts.map(normalizeProduct).filter(Boolean))
+      })
+      .catch(() => {})
+  }, [])
 
   useEffect(() => {
     let currentVersion
@@ -41,9 +53,9 @@ function App() {
   }, [])
 
   const filtered = useMemo(() => {
-    const items = products.filter(p => (category === 'All' || p.category === category) && p.name.toLowerCase().includes(query.toLowerCase()))
+    const items = catalog.filter(p => (category === 'All' || p.category === category) && p.name.toLowerCase().includes(query.toLowerCase()))
     return [...items].sort((a, b) => sort === 'Цена: ниска към висока' ? a.price - b.price : sort === 'Цена: висока към ниска' ? b.price - a.price : 0)
-  }, [category, query, sort])
+  }, [catalog, category, query, sort])
   const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0)
   const count = cart.reduce((sum, item) => sum + item.qty, 0)
 
@@ -78,5 +90,22 @@ function App() {
 
 function ProductCard({ product, saved, onSave, onAdd }) { return <article className="product-card"><div className={`product-image ${product.color}`}><img src={product.image} alt="" /><span className="tag">{product.tag || 'Основен'}</span><button className="save" onClick={onSave} aria-label="Запази продукта"><Heart size={17} fill={saved ? 'currentColor' : 'none'} /></button><button className="quick-add" onClick={onAdd}>Добави в чантата <Plus size={16} /></button></div><div className="product-info"><div><small>{{ Boards: 'Платки', Kits: 'Комплекти', Essentials: 'Основи' }[product.category]}</small><h3>{product.name}</h3></div><strong>€{product.price.toFixed(2)}</strong></div><p>{product.description}</p></article> }
 function Value({ icon, title, text }) { return <div className="value"><span>{icon}</span><h3>{title}</h3><p>{text}</p><a href="#why">Научи повече <ArrowRight size={14} /></a></div> }
+
+function normalizeProduct(product, index) {
+  const name = Array.isArray(product.name) ? product.name[0]?.value || product.name[0]?.language?.value : product.name
+  if (!name) return null
+  return {
+    id: Number(product.id),
+    name,
+    category: 'Boards',
+    price: Number(product.price || 0),
+    tag: 'PrestaShop',
+    color: ['orange', 'blue', 'green', 'purple', 'yellow', 'teal'][index % 6],
+    image: products[index % products.length].image,
+    description: stripHtml(Array.isArray(product.description_short) ? product.description_short[0]?.value : product.description_short) || 'Качествен компонент от каталога на BYTEBOARD.'
+  }
+}
+
+function stripHtml(value = '') { return value.replace(/<[^>]*>/g, '').trim() }
 
 createRoot(document.getElementById('root')).render(<App />)

@@ -53,6 +53,26 @@ services:
       - traefik.http.routers.byteboard-admin.entrypoints=web
       - traefik.http.services.byteboard-admin.loadbalancer.server.port=80
 
+  api:
+    build:
+      context: ./api
+    container_name: esp32-store-api
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      prestashop:
+        condition: service_started
+    environment:
+      PORT: 3000
+      PRESTASHOP_URL: http://prestashop:80
+      PRESTASHOP_WS_KEY: ${PRESTASHOP_WS_KEY:-}
+      CORS_ORIGIN: http://localhost:5173
+    expose:
+      - "3000"
+    networks:
+      - internal
+
   storefront:
     build:
       context: ./storefront
@@ -60,6 +80,7 @@ services:
     restart: unless-stopped
     depends_on:
       - prestashop
+      - api
     ports:
       - "5173:80"
     environment:

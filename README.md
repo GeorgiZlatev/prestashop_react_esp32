@@ -46,6 +46,25 @@ PrestaShop demo администратор:
 - **Adminer** — лека web администрация на MySQL.
 - **Mailpit** — прихваща локалните email-и, без да изпраща реални съобщения.
 - **Docker Proxy / Traefik** — storefront и PrestaShop admin са свързани към споделената външна мрежа `proxy`.
+- **BYTEBOARD API** — защитен server-side proxy към PrestaShop Webservice; ключът не се изпраща към браузъра.
+
+## PrestaShop Webservice интеграция
+
+API контейнерът поддържа директни заявки към PrestaShop за:
+
+- четене на продукти (`GET /api/products` и `GET /api/products/:id`);
+- създаване на клиенти (`POST /api/customers`);
+- създаване и попълване на колички (`POST /api/carts`);
+- запис на поръчки при checkout (`POST /api/checkout`).
+
+За да се включи live каталогът:
+
+1. В PrestaShop отвори **Advanced Parameters → Webservice**.
+2. Създай активен Webservice key с права за `products`, `customers`, `carts` и `orders`.
+3. Копирай `.env.example` към `.env` и попълни `PRESTASHOP_WS_KEY`.
+4. Рестартирай API контейнера: `docker compose up -d --build api storefront`.
+
+Без ключ storefront-ът използва безопасен demo fallback каталог, а API връща ясен `PRESTASHOP_WS_KEY_MISSING` отговор.
 
 ## Make команди
 
