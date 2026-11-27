@@ -72,10 +72,18 @@ API контейнерът поддържа директни заявки към
 make up       # build и стартиране на всички услуги
 make down     # спиране на услугите
 make build    # локален React production build
+make rebuild  # чист Docker rebuild без cache
 make restart  # рестартиране
 make logs     # live логове
+make logs-api # логове само на API gateway-а
 make ps       # статус на контейнерите
 make check    # smoke test на услугите
+make api-check # проверка на API и PrestaShop Webservice
+make test     # syntax и production build проверки
+make config   # проверка на Docker Compose конфигурацията
+make db-shell # MySQL shell
+make redis-cli # Redis shell
+make help     # списък с всички команди
 make reset    # спиране и изтриване на volumes/данни
 ```
 
