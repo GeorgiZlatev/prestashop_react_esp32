@@ -1,0 +1,126 @@
+name: byteboard
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: esp32-store-mysql
+    restart: unless-stopped
+    command: --default-authentication-plugin=mysql_native_password
+    environment:
+      MYSQL_DATABASE: prestashop
+      MYSQL_USER: prestashop
+      MYSQL_PASSWORD: prestashop
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  prestashop:
+    image: prestashop/prestashop:8.1-apache
+    container_name: esp32-store-prestashop
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    expose:
+      - "80"
+    environment:
+      DB_SERVER: mysql
+      DB_NAME: prestashop
+      DB_USER: prestashop
+      DB_PASSWD: prestashop
+      PS_INSTALL_AUTO: 1
+      PS_DOMAIN: localhost:8080
+      PS_FOLDER_ADMIN: admin-dev
+      PS_LANGUAGE: bg
+      PS_COUNTRY: bg
+      PS_DEV_MODE: 0
+    volumes:
+      - prestashop_data:/var/www/html
+    networks:
+      - internal
+      - proxy
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxy
+      - traefik.http.routers.byteboard-admin.rule=Host(`admin.byteboard.localhost`)
+      - traefik.http.routers.byteboard-admin.entrypoints=web
+      - traefik.http.services.byteboard-admin.loadbalancer.server.port=80
+
+  storefront:
+    build:
+      context: ./storefront
+    container_name: esp32-storefront
+    restart: unless-stopped
+    depends_on:
+      - prestashop
+    ports:
+      - "5173:80"
+    environment:
+      VITE_PRESTASHOP_URL: http://prestashop:80
+    networks:
+      - proxy
+      - internal
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxy
+      - traefik.http.routers.byteboard.rule=Host(`byteboard.localhost`)
+      - traefik.http.routers.byteboard.entrypoints=web
+      - traefik.http.services.byteboard.loadbalancer.server.port=80
+
+  adminer:
+    image: adminer:4
+    container_name: esp32-store-adminer
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "8081:8080"
+    environment:
+      ADMINER_DEFAULT_SERVER: mysql
+    networks:
+      - internal
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: esp32-store-mailpit
+    restart: unless-stopped
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+    networks:
+      - internal
+
+  redis:
+    image: redis:7-alpine
+    container_name: esp32-store-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - internal
+
+volumes:
+  mysql_data:
+  prestashop_data:
+  redis_data:
+
+networks:
+  internal:
+    driver: bridge
+  proxy:
+    external: true
+    name: proxy

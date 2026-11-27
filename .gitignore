@@ -1,0 +1,4 @@
+storefront/node_modules/
+storefront/dist/
+.env
+.DS_Store

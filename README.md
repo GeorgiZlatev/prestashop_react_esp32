@@ -1,0 +1,78 @@
+# BYTEBOARD — ESP32 магазин
+
+Модерен български storefront за ESP32 платки, сензори и starter kits. Проектът използва React за клиентската част, PrestaShop за e-commerce backend и MySQL за база данни.
+
+## Стартиране
+
+Изисквания: Docker Desktop с включен Docker Compose и Node.js 20+ за локален frontend build.
+
+```bash
+make up
+```
+
+След първото стартиране PrestaShop може да инсталира схемата няколко минути.
+
+### Локални адреси
+
+| Услуга | Адрес |
+|---|---|
+| Магазин | http://localhost:5173 |
+| Магазин през Docker Proxy | http://byteboard.localhost:8080 |
+| PrestaShop admin | http://admin.byteboard.localhost:8080/admin-dev |
+| Adminer | http://localhost:8081 |
+| Mailpit inbox | http://localhost:8025 |
+| Mailpit SMTP | `localhost:1025` |
+
+PrestaShop demo администратор:
+
+- Email: `demo@prestashop.com`
+- Парола: `prestashop_demo`
+
+## Архитектура
+
+- **React + Vite** — бърз и responsive storefront, с български интерфейс, светла/тъмна тема, търсене, филтри, wishlist и количка.
+- **PrestaShop 8.1** — каталог, поръчки и e-commerce логика.
+- **MySQL 8** — постоянна база данни във volume `mysql_data`.
+- **Redis 7** — готов за кеширане и background задачи; данните се пазят във `redis_data`.
+- **Adminer** — лека web администрация на MySQL.
+- **Mailpit** — прихваща локалните email-и, без да изпраща реални съобщения.
+- **Docker Proxy / Traefik** — storefront и PrestaShop admin са свързани към споделената външна мрежа `proxy`.
+
+## Make команди
+
+```bash
+make up       # build и стартиране на всички услуги
+make down     # спиране на услугите
+make build    # локален React production build
+make restart  # рестартиране
+make logs     # live логове
+make ps       # статус на контейнерите
+make check    # smoke test на услугите
+make reset    # спиране и изтриване на volumes/данни
+```
+
+`make reset` е разрушителна команда за локалните данни — използвай я само когато искаш чиста инсталация.
+
+## Docker Proxy
+
+Проектът използва външната Docker network `proxy`, която се управлява от `docker-proxy`. Traefik labels са добавени директно към storefront и PrestaShop услугите. Ако network-ът не съществува:
+
+```bash
+docker network create proxy
+```
+
+За proxy routing е нужно `docker-proxy` да работи и Traefik да слуша на host port `8080`.
+
+## GitHub
+
+```bash
+git remote add origin git@github.com:GeorgiZlatev/prestashop_react_esp32.git
+git branch -M main
+git add .
+git commit -m "Изгражда български ESP32 магазин с Docker инфраструктура"
+git push -u origin main
+```
+
+## Следващи стъпки
+
+Demo каталогът на storefront-а е подготвен за свързване към PrestaShop Webservice. Следващата production стъпка е продуктите, клиентите, количката и checkout-ът да се четат и записват директно в PrestaShop, вместо да използват frontend demo state.
