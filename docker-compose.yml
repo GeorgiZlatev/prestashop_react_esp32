@@ -66,6 +66,7 @@ services:
     environment:
       PORT: 3000
       PRESTASHOP_URL: http://prestashop:80
+      PRESTASHOP_HOST: localhost:8080
       PRESTASHOP_WS_KEY: ${PRESTASHOP_WS_KEY:-}
       CORS_ORIGIN: http://localhost:5173
     expose:

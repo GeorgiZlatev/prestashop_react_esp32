@@ -7,6 +7,7 @@ const app = express()
 const port = Number(process.env.PORT || 3000)
 const shopUrl = (process.env.PRESTASHOP_URL || 'http://localhost:8080').replace(/\/$/, '')
 const wsKey = process.env.PRESTASHOP_WS_KEY || ''
+const shopHost = process.env.PRESTASHOP_HOST || 'localhost:8080'
 
 app.use(cors({ origin: process.env.CORS_ORIGIN || true }))
 app.use(express.json({ limit: '1mb' }))
@@ -15,7 +16,7 @@ const client = axios.create({
   baseURL: `${shopUrl}/api`,
   timeout: 12000,
   auth: wsKey ? { username: wsKey, password: '' } : undefined,
-  headers: { Accept: 'application/json' }
+  headers: { Accept: 'application/json', Host: shopHost }
 })
 
 const requireKey = (res) => {
@@ -35,7 +36,7 @@ app.get(['/health', '/api/health'], (_req, res) => res.json({ status: 'ok', pres
 app.get('/api/products', async (req, res) => {
   if (!requireKey(res)) return
   try {
-    const { data } = await client.get('/products', { params: { output_format: 'JSON', display: '[id,name,price,reference,active,description_short]' } })
+    const { data } = await client.get('/products', { params: { output_format: 'JSON', display: 'full' } })
     res.json(data)
   } catch (error) { apiError(res, error) }
 })
