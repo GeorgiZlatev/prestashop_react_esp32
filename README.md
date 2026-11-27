@@ -2,6 +2,15 @@
 
 Модерен български storefront за ESP32 платки, сензори и starter kits. Проектът използва React за клиентската част, PrestaShop за e-commerce backend и MySQL за база данни.
 
+## Визуален преглед
+
+<p align="center">
+  <img src="docs/screenshots/byteboard-dark.png" alt="BYTEBOARD в тъмна тема" width="49%" />
+  <img src="docs/screenshots/byteboard-light.png" alt="BYTEBOARD в светла тема" width="49%" />
+</p>
+
+BYTEBOARD поддържа светла и тъмна тема, responsive layout и автоматично обновяване на storefront-а след нов frontend build.
+
 ## Стартиране
 
 Изисквания: Docker Desktop с включен Docker Compose и Node.js 20+ за локален frontend build.
