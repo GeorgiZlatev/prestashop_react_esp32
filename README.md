@@ -101,6 +101,3 @@ git commit -m "Изгражда български ESP32 магазин с Docke
 git push -u origin main
 ```
 
-## Следващи стъпки
-
-Demo каталогът на storefront-а е подготвен за свързване към PrestaShop Webservice. Следващата production стъпка е продуктите, клиентите, количката и checkout-ът да се четат и записват директно в PrestaShop, вместо да използват frontend demo state.
